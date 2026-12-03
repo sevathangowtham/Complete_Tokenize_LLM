@@ -6,7 +6,7 @@
 4. Understand bits and bytes
 5. Read the research papers
 
-## Understand tokenization
+## 1 Understand tokenization
 
 Tokenization means breaking a sentence into small pieces called tokens.
 
@@ -29,3 +29,6 @@ Later, common pairs of bytes are merged into new tokens, and those get new IDs s
 Whole idea: **Tokenization = break the text into tokens, then give each token an ID from a fixed vocabulary.**
 
 Analogy: a tokenizer is like a lookup table. It turns text into numbers, and numbers back into text.
+
+## 2. Understand Byte Pair Encoding (how tokens are made)
+
