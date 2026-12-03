@@ -1,24 +1,12 @@
-## work follow.
+## work folow.
 
-           | TEXT |
-               |
-               ▼
-           | Tokenization |
-               |
-               ▼
-           | Id's |
-              |
-              ▼
-           | LLM |
-               |
-               ▼
-           | Next ID  |
-               |
-               ▼
-           |Token |
-               | 
-               ▼ 
-           | Text |
+          Text -> Tokens -> IDs -> Embeddings -> LLM -> probabilities over all tokens
+                                                     |
+                                              pick next token
+                                                     |
+                                   (add it to the input, repeat the loop)
+                                                     |
+                                      IDs -> Tokens -> Text (decoding)
 
 # each sentence of explanation
 
@@ -35,6 +23,7 @@
 ```token``` = again come to the same token's
 
 ```text```  = come back the whole text. 
+
  
 
 
