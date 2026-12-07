@@ -25,3 +25,27 @@ GPT-2 did not invent BPE. Its new idea was to run BPE on **bytes** instead of ch
 - So the starting vocabulary is only 256 pieces.
 - Nothing can ever be unknown, because any text can be written with those 256 bytes.
 - Merging then makes common pieces into single tokens, so sequences stay short.
+
+## Step 2: What GPT-2's byte-level BPE looks like inside
+
+### The vocabulary
+| part | how many | what it is |
+|---|---|---|
+| Byte tokens | 256 | every possible byte, so nothing is ever unknown |
+| Merged tokens | 50,000 | learned by BPE, one per merge, in the order learned |
+| Special token | 1 | `<|endoftext|>`, marks the end of a document |
+| **Total** | **50,257** | |
+
+Every merge adds one new token, so the vocabulary grows with the number of merges.
+
+### IDs
+- IDs 0 to 255 are the 256 bytes.
+- The first merge gets ID 256, the second 257, the third 258, and so on.
+- Special tokens come after the last merge.
+
+### Why compression matters
+GPT-2 can read only 1,024 tokens at a time (its context window).
+If the tokenizer wastes tokens, there is less real text in that window.
+
+### Example
+256 bytes + 30,000 merges + 2 special tokens = 30,258 tokens.
