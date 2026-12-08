@@ -49,3 +49,22 @@ If the tokenizer wastes tokens, there is less real text in that window.
 
 ### Example
 256 bytes + 30,000 merges + 2 special tokens = 30,258 tokens.
+
+
+## step 3: GPT-2 rule
+1. First cut text into chunk by category: letter's , numbers, and everything else  (punctuation , symble)
+
+2. BPE may merge only inside a chunk, never across two.
+
+
+how it do an chunk 
+
+1) For dog. dog! dog?, how many chunks, and which ones?
+we have amost everything is same word but at the end of the word we have different punctuation if it is BPE it would have merge the token by most ferquence one which is dog. is on of the id and so on but gpt-2 will take has indicual chunk and total of 6 chunnk even the punction will be one chunk. 
+
+2) Where does I'm get cut?
+
+I is one chunk and 'm is one chunk
+
+3) What happens to the Kannada word? 
+no idea obut kannada word.
