@@ -68,3 +68,5 @@ BPE merges by frequency, so it can glue a word to the punctuation next to it. Wi
 
 ### A weakness
 The virama in Kannada is a mark, not a letter, so the original pattern cuts the word in three. Adding `\p{M}` to the letters rule fixes it.
+
+

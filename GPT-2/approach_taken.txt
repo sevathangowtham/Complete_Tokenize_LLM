@@ -1,0 +1,11 @@
+The map (A to Z of the GPT-2 tokenizer)
+Why it came into the picture: the problems with earlier choices
+Bytes as the starting point
+The "don't merge across categories" rule (the regex)
+Training: the merge list, and the vocabulary file
+Encoding with ranks
+The byte-to-character trick in OpenAI's original code
+Special token and the number 50,257
+Decoding
+Checking against the real GPT-2 with tiktoken
+Its limits, which lead to GPT-4's changes
