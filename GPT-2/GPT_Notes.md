@@ -51,20 +51,20 @@ If the tokenizer wastes tokens, there is less real text in that window.
 256 bytes + 30,000 merges + 2 special tokens = 30,258 tokens.
 
 
-## step 3: GPT-2 rule
-1. First cut text into chunk by category: letter's , numbers, and everything else  (punctuation , symble)
+## Step 3: GPT-2's rule about categories
 
-2. BPE may merge only inside a chunk, never across two.
+### The problem
+BPE merges by frequency, so it can glue a word to the punctuation next to it. With many `dog.`, `dog!` and `dog?` in the text, the vocabulary fills up with near-copies of the same word.
 
+### The rule
+1. Cut the text into chunks by category: letters, numbers, and everything else (punctuation and symbols).
+2. BPE may merge only inside a chunk, never across two chunks.
+3. Exception: one space may attach to the front of the next chunk, so ` dog` is one chunk.
 
-how it do an chunk 
+### Examples
+- `dog. dog! dog?` -> `['dog', '.', ' dog', '!', ' dog', '?']` (6 chunks)
+- `Hello world, I'm 25!` -> `['Hello', ' world', ',', ' I', "'m", ' 25', '!']`
+- `hello ಕನ್ನಡ` -> `['hello', ' ಕನ', '್', 'ನಡ']`
 
-1) For dog. dog! dog?, how many chunks, and which ones?
-we have amost everything is same word but at the end of the word we have different punctuation if it is BPE it would have merge the token by most ferquence one which is dog. is on of the id and so on but gpt-2 will take has indicual chunk and total of 6 chunnk even the punction will be one chunk. 
-
-2) Where does I'm get cut?
-
-I is one chunk and 'm is one chunk
-
-3) What happens to the Kannada word? 
-no idea obut kannada word.
+### A weakness
+The virama in Kannada is a mark, not a letter, so the original pattern cuts the word in three. Adding `\p{M}` to the letters rule fixes it.
