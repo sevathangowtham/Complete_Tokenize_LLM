@@ -1,4 +1,5 @@
 import regex as re
+from collections import Counter
 
 PATTERN = r"""'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+"""
 
@@ -22,6 +23,22 @@ def merge(ids , pairs, new_id ):
 def train(text , num_merge):
    chunks = re.findall(PATTERN,text) # cut into chunk
    ids = [list(c.encode('utf-8')) for c in chunks]
+   merges = {}
+   for round_no in range (num_merge):
+    pairs = Counter()
+    for chunk in ids:
+        pairs.update(zip(chunk, chunk[1:]))
+        if not pairs or max(pairs.values()) <2 :
+            break
+        best = max(pairs,key=pairs)
+        merges[best] = 256 + round_no
+        ids = [merge(chunk, best, 256 + round_no) for chunk in ids]
+    return merges
+text = 'write down which merge you expect to be the very first one for a normal' \
+' English paragraph. The pair with the highest count wins, and remember' \
+' that spaces are attached to the front of words.'
+merges = train(text,44)
+print(merges)
 
  
 
