@@ -8,8 +8,20 @@ for t in ["dog. dog! dog?", "Hello world, I'm 25!", "hello ಕನ್ನಡ"]:
 #text = "Gowtham's will to home!"
 #print(re.findall(PATTERN, text))
 
-vocab = {i: bytes([i]) for i in range(256)}
-for (a, b), idx in merges.items():
-    vocab[idx] = vocab[a] + vocab[b]
-    print(idx, vocab[idx])
+def merge(ids , pairs, new_id ):
+      out , i = [], 0
+      while i < len(ids):
+          if i < len(ids) - 1 and (ids[i] , ids[i + 1 ]) == pairs:
+              out.append(new_id)
+              i +=2
+          else:
+              out.append(ids[i])
+              i += 1 
+      return out
+# merge the frequency word but after converthing into chunk .
+def train(text , num_merge):
+   chunks = re.findall(PATTERN,text) # cut into chunk
+   ids = [list(c.encode('utf-8')) for c in chunks]
+
+ 
 
