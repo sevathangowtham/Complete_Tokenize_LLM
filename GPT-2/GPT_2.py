@@ -78,3 +78,11 @@ print(split_inot_chunk(text))
 merges = train(text, 44)
 
 print(merges)
+
+# vocab 
+def built_vocab(merges):
+    vocabs = {i : bytes([i]) for i in range(num_bytes)}
+    for (a , b) , idx in merges . items():
+        vocabs[idx] = vocabs[a] + vocabs[b]
+    return vocabs
+
