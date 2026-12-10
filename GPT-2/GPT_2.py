@@ -86,3 +86,20 @@ def built_vocab(merges):
         vocabs[idx] = vocabs[a] + vocabs[b]
     return vocabs
 
+# STEP 5. ENCODING WITH RANKS (lowest ID first)  (your encode)
+def encode_chunk(chunk_id, merges):
+    while len(chunk_id) >= 2:
+
+        pairs = count_pairs(chunk_id)
+
+        pair = min(pairs, key=lambda p: merges.get(p, float('inf')))
+
+        if pair not in merges:
+            break
+
+        chunk_id = merge(chunk_id, pair, merges[pair])
+
+    return chunk_id
+
+
+print(encode_chunk([65, 66, 67], merges))
