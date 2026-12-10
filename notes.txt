@@ -1,0 +1,11 @@
+Core algorithm: byte-level BPE (done: count, merge, train, encode, decode).
+Normalization: Unicode forms (e.g. é can be one code point or two), lowercasing or not. Many tokenizers skip or restrict this.
+Pre-splitting: the regex above.
+Special tokens: <|endoftext|>, padding, and chat markers like start and end of a message.
+Vocabulary size choice: the trade-off I just described.
+Training data: a tokenizer trained on mostly English will treat Kannada badly. This is the cause of the unfairness papers.
+Speed: your Python loop is far too slow for real data. Production tokenizers use Rust or C, and caches.
+Evaluation: compression (bytes per token), and tokens per word for different languages.
+Integration with the model: the embedding table has exactly one row per vocabulary entry, so the vocabulary size is built into the model.
+Alternatives: WordPiece, Unigram, SentencePiece, and byte-level models that need no tokenizer.
+Failure modes: spelling, arithmetic, and glitch tokens
