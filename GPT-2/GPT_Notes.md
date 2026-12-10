@@ -69,4 +69,99 @@ BPE merges by frequency, so it can glue a word to the punctuation next to it. Wi
 ### A weakness
 The virama in Kannada is a mark, not a letter, so the original pattern cuts the word in three. Adding `\p{M}` to the letters rule fixes it.
 
+## Step 4: Training
 
+It is the same loop as normal BPE, but pairs are counted **inside chunks only**.
+
+1. Cut the text into chunks with the regex.
+2. Turn each chunk into bytes.
+3. Count the pairs inside each chunk.
+4. The most frequent pair gets the next ID (256, 257, ...) and is merged in every chunk.
+5. Save it in the merge table, then repeat.
+
+The merge table is an ordered list. The first merge has the highest priority.
+Real GPT-2 did 50,000 merges on a very large text. My file did 42 merges on a small sample.
+
+## Step 5: Encoding
+
+1. Cut the new text into chunks with the same regex.
+2. Turn each chunk into bytes.
+3. Apply the learned merges, lowest ID first, until none is left.
+4. Join the results.
+
+Why lowest ID first: a later merge is built from pieces that an earlier merge made.
+
+## Step 6: The byte-to-character trick
+
+Some bytes are invisible in a text file (space, newline, tab).
+GPT-2 maps all 256 bytes to visible characters: space becomes `Ġ`, newline becomes `Ċ`.
+This is only for display. The tokens are still bytes.
+
+A side effect: the real GPT-2 gives IDs 0 to 255 in this mapping order, not in byte order.
+
+| byte | real GPT-2 ID | my ID |
+|---|---|---|
+| `!` | 0 | 33 |
+| `a` | 64 | 97 |
+| space | 220 | 32 |
+
+Merge IDs (256 and up) work the same way in both.
+
+## Step 7: The special token
+
+`<|endoftext|>` marks the end of a document. BPE never builds it.
+It gets its own ID after the last merge (real GPT-2: 50,256).
+
+When encoding: cut the text at the special string, encode the normal parts, and put the special ID in between.
+Through the special route it is 1 token. As plain text it is 13 tokens.
+
+Vocabulary size = 256 bytes + merges + special tokens.
+Real GPT-2: 256 + 50,000 + 1 = 50,257.
+
+## Step 8: Decoding
+
+1. Expand every ID back to bytes. A merged ID is made of two older IDs, so keep expanding until the ID is below 256.
+2. Join the bytes.
+3. Read them as UTF-8 with `errors="replace"`, so bad bytes do not crash it.
+
+**Bug I found.** The special-token dictionary must map ID -> string.
+I wrote `{v: k for v, k in spacial.items()}`, which keeps string -> ID.
+The fix is `{v: k for k, v in spacial.items()}`.
+
+## Step 9: Checks and results
+
+Main test: `decode(encode(text))` must give the same text back.
+It passed, also for Kannada, emoji and the special token.
+
+- Compression: 349 bytes -> 125 tokens = 2.79 bytes per token (42 merges).
+- My byte IDs match the real GPT-2 (`!` 0, `a` 64, space 220).
+- `tiktoken` confirmed the real GPT-2 vocabulary: 50,257 tokens.
+
+| text | real GPT-2 | mine | why |
+|---|---|---|---|
+| `the cat sat` | 3 | 3 | the words were in my sample |
+| `dog. dog! dog?` | 6 | 7 | the real one has a token for `dog` |
+| `ಕನ್ನಡ ಕನ್ನಡ` | 31 | 31 | neither has Kannada merges, one token per byte |
+| `hello 😀` | 3 | 9 | the real one has `hello` and the emoji bytes merged |
+
+The algorithm is the same. The difference is the training data.
+
+## Step 10: Limits of GPT-2's tokenizer
+
+1. **Indian scripts.** The pattern has no `\p{M}` (marks), so the virama cuts a Kannada word into three chunks that can never merge.
+2. **Numbers.** `1234567` is one chunk, so digits merge in arbitrary groups.
+3. **Contractions.** Only lowercase: `don't` is cut well, `DON'T` is not.
+4. **Spaces.** `a    b` gives `['a', '   ', ' b']`, so runs of spaces are handled badly.
+5. **English-heavy data.** Kannada costs 31 tokens for 31 bytes, one token per byte.
+
+## What is tiktoken?
+
+`tiktoken` is OpenAI's tokenizer library. It has the real vocabularies of their models (`gpt2`, `cl100k_base` for GPT-4, and others).
+I use it only to check my own tokenizer: `tiktoken.get_encoding("gpt2")`.
+Install: `python -m pip install tiktoken`.
+
+## What I learned
+
+- Byte-level BPE starts from 256 bytes, so nothing is ever unknown.
+- The regex decides what BPE is allowed to merge.
+- Training data decides who gets cheap tokens.
