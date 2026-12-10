@@ -3,11 +3,24 @@ from collections import Counter
 
 PATTERN = r"""'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+"""
 
-for t in ["dog. dog! dog?", "Hello world, I'm 25!", "hello ಕನ್ನಡ"]:
-   print(t , '->' , re.findall(PATTERN, t))  #we can see how the chunk is ca be happend
+"""for t in ["dog. dog! dog?", "Hello world, I'm 25!", "hello ಕನ್ನಡ"]:
+   print(t , '->' , re.findall(PATTERN, t))"""  #we can see how the chunk is ca be happend
 
 #text = "Gowtham's will to home!"
 #print(re.findall(PATTERN, text))
+num_bytes = 256
+end_of_text = "<|endoftext|>"
+def vocab_size(num_merge , spacial_token = 1):
+    return num_bytes + num_merge + spacial_token
+
+# we are calcualting the vocabulary size. 
+
+# step 3 : do not merge accros rool regex 
+# as we know the naturel 3 way to split the tex like word and charecter for box and BPE  unicode character and we all know GPT-2 what problem it's solving too it's focussing on byte level.
+
+PATTERN = r"""'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+"""
+
+
 
 def merge(ids , pairs, new_id ):
       out , i = [], 0
