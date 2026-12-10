@@ -134,5 +134,9 @@ print(BYTE_TO_CHAR)
 
 # convert unvisable charecter to visable charecter so it's gpt-2 resolverd the issues. 
 #penAI's code maps every one of the 256 bytes to a VISIBLE character:
+def show(token_bytes):
+    return "".join(BYTE_TO_CHAR[b] for b in token_bytes)
 
-
+text = '2345f'
+enc = text.encode('utf-8')
+print(show(enc))
