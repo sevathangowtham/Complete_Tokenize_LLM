@@ -116,17 +116,7 @@ Examples from my runs:
 Counting is by code points, not by visible letters. A mark like the virama (`್`) takes its own 3 bytes.
 
 ## 5. Research papers
-
-Check each title and year on arXiv or the ACL Anthology before citing.
-
-| paper | I read it for | my question |
-|---|---|---|
-| Sennrich, Haddow, Birch (2016), Neural Machine Translation of Rare Words with Subword Units | BPE for language models | How is their loop different from mine? |
-| Radford et al. (2019), GPT-2 paper | byte-level BPE and the category rule | Why not merge across character types? |
-| Kudo and Richardson (2018), SentencePiece | tokenizing raw text, no pre-splitting | What does it solve that regex does not? |
-| Kudo (2018), Subword Regularization | the Unigram idea | Why cut a word in different ways? |
-| Petrov et al. (2023), Language Model Tokenizers Introduce Unfairness Between Languages | cost differences between languages | Does it agree with my Kannada test? |
-| Land and Bartolo (2024), Fishing for Magikarp | glitch (under-trained) tokens | How can a token exist but be untrained? |
+i need to update.
 
 ## Next i will do GPT-4
 
