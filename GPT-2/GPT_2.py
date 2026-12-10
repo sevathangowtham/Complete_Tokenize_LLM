@@ -1,4 +1,5 @@
 import regex as re
+import tiktoken
 from collections import Counter
 
 PATTERN = r"""'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+"""
@@ -71,14 +72,14 @@ def train(text, num_merge):
     return merges
 
 
-text = 'write down which merge you expect to be the very first one for a normal' \
+"""text = 'write down which merge you expect to be the very first one for a normal' \
        ' English paragraph. The pair with the highest count wins, and remember' \
        ' that spaces are attached to the front of words.'
 print(split_inot_chunk(text))
 merges = train(text, 44)
 
 print(merges)
-
+"""
 # vocab 
 def built_vocab(merges):
     vocabs = {i : bytes([i]) for i in range(num_bytes)}
@@ -185,3 +186,73 @@ def decode(ids , merges , spacial = None):
         all_bytes.extend(to_bytes(i))
 
     return bytes(all_bytes).decode('utf-8' , errors='replace')
+
+
+# step 9
+SAMPLE_TEXT = """
+the cat sat on the mat. the dog sat on the log! the cat and the dog are friends.
+the cat said hello to the dog, and the dog said hello to the cat.
+the dog ran to the park, and the cat ran to the park too.
+the sun is hot, the sky is blue, and the cat and the dog like the sun.
+in the park the cat sat on the grass, and the dog sat on the grass too.
+"""
+
+def check():
+    merges = train(SAMPLE_TEXT , 60)
+    spacial = make_special(merges)
+    print("merges learned:", len(merges), "| vocabulary size:", vocab_size(len(merges)))
+
+    # test them
+    tests = ["the cat sat", "xyz", "hello world", "ಕನ್ನಡ", "hello 😀"]
+    for t in tests:
+        assert decode(encode(t, merges), merges) == t, "round trip failed for " + repr(t)
+    both = "hello" + end_of_text + "world"
+    ids = encode_with_special(both, merges, spacial)
+    assert spacial[end_of_text] in ids
+    assert decode(ids, merges, spacial) == both
+    print("round trips work (including Kannada, emoji and the special token)")
+
+    #compare byte before after token
+
+    n_bytes = len(SAMPLE_TEXT.encode("utf-8"))
+    n_tokens = len(encode(SAMPLE_TEXT, merges))
+    print("compression:", n_bytes, "bytes ->", n_tokens, "tokens =", round(n_bytes / n_tokens, 2), "bytes per token")
+
+
+    vocab = built_vocab(merges)
+    print("first 10 merges:")
+    for (a, b), idx in list(merges.items())[:10]:
+        print("  ", idx, vocab[idx], "  file style:", show(vocab[a]), show(vocab[b]))
+
+
+        real = real_gpt_ids_bytes()
+        print("byte IDs  (real GPT-2 vs yours):",
+          "'!'", real[ord("!")], "vs", ord("!"), "|",
+          "'a'", real[ord("a")], "vs", ord("a"), "|",
+          "space", real[ord(" ")], "vs", ord(" "))
+
+    try:
+        gpt2 = tiktoken.get_encoding("gpt2")
+        print("real GPT-2 vocabulary size:", gpt2.n_vocab, "(expect 50257)")
+        for t in ["the cat sat", "dog. dog! dog?", "ಕನ್ನಡ ಕನ್ನಡ", "hello 😀"]:
+            real_ids = gpt2.encode(t)
+            mine = encode(t, merges)
+            print("  ", repr(t), "| real GPT-2:", len(real_ids), "tokens | mine:", len(mine), "tokens")
+    except Exception as error:
+        print("real GPT-2 comparison skipped:", type(error).__name__, error)
+
+# t
+
+def show_limits():
+    print("---- STEP 10: limits ----")
+    for t in ["hello ಕನ್ನಡ", "1234567", "don't DON'T", "a    b"]:
+        print(" ", repr(t), "->", split_inot_chunk(t))
+
+if __name__ == "__main__":
+    print("vocabulary of the real GPT-2:", vocab_size(50000), "tokens (256 + 50,000 + 1)")
+    print("---- STEP 3: the chunks ----")
+    for t in ["dog. dog! dog?", "Hello world, I'm 25!"]:
+        print(" ", repr(t), "->", split_inot_chunk(t))
+    check()
+    show_limits()
+    
