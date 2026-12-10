@@ -164,3 +164,24 @@ def encode_with_special(text, merges, special):
         else:
             ids.extend(encode(part, merges))                 # ordinary text: the normal encode
     return ids
+
+# STEP 8. DECODING
+def decode(ids , merges , spacial = None):
+    spacial = spacial or {}
+    invers_spacial = { v : k  for v , k in spacial . items()}
+    expand = {new_id: pair for pair, new_id in merges.items()}
+
+    def to_bytes(i):
+        if i in invers_spacial:
+            return list(invers_spacial[i].encode('utf-8'))
+        if i < num_bytes :
+            return [i]
+        left , right = expand[i]
+
+        return to_bytes[left] + to_bytes[right]
+
+    all_bytes = []
+    for i in ids:
+        all_bytes.extend(to_bytes(i))
+
+    return bytes(all_bytes).decode('utf-8' , errors='replace')
