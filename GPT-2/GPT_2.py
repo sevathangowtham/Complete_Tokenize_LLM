@@ -1,0 +1,113 @@
+import regex as re
+from collections import Counter
+
+PATTERN = r"""'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+"""
+
+"""for t in ["dog. dog! dog?", "Hello world, I'm 25!", "hello ಕನ್ನಡ"]:
+   print(t , '->' , re.findall(PATTERN, t))"""
+
+#text = "Gowtham's will to home!"
+#print(re.findall(PATTERN, text))
+
+num_bytes = 256
+end_of_text = "<|endoftext|>"
+
+def vocab_size(num_merge, spacial_token=1):
+    return num_bytes + num_merge + spacial_token
+
+# we are calculating the vocabulary size.
+
+# step 3 : do not merge across regex rules
+# BPE will merge only inside the chunk.
+
+PATTERN = r"""'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+"""
+
+def split_inot_chunk(text):
+    return re.findall(PATTERN, text)
+
+# step 4
+
+def count_pairs(ids):
+    return Counter(zip(ids, ids[1:]))
+
+def merge(ids, pairs, new_id):
+    out, i = [], 0
+
+    while i < len(ids):
+        if i < len(ids) - 1 and (ids[i], ids[i + 1]) == pairs:
+            out.append(new_id)
+            i += 2
+        else:
+            out.append(ids[i])
+            i += 1
+
+    return out
+
+# merge the most frequent pair after converting into chunks.
+
+def train(text, num_merge):
+    chunks = split_inot_chunk(text)  # cut into chunks
+
+    ids = [list(c.encode('utf-8')) for c in chunks]
+
+    merges = {}
+
+    for round_no in range(num_merge):
+
+        pairs = Counter()
+
+        for chunk in ids:
+            pairs.update(zip(chunk, chunk[1:]))
+
+        if not pairs or max(pairs.values()) < 2:
+            break
+
+        best = max(pairs, key=pairs.get)
+
+        merges[best] = 256 + round_no
+
+        ids = [merge(chunk, best, 256 + round_no) for chunk in ids]
+
+    return merges
+
+
+text = 'write down which merge you expect to be the very first one for a normal' \
+       ' English paragraph. The pair with the highest count wins, and remember' \
+       ' that spaces are attached to the front of words.'
+print(split_inot_chunk(text))
+merges = train(text, 44)
+
+print(merges)
+
+# vocab 
+def built_vocab(merges):
+    vocabs = {i : bytes([i]) for i in range(num_bytes)}
+    for (a , b) , idx in merges . items():
+        vocabs[idx] = vocabs[a] + vocabs[b]
+    return vocabs
+
+# STEP 5. ENCODING WITH RANKS (lowest ID first)  (your encode)
+def encode_chunk(chunk_id, merges):
+    while len(chunk_id) >= 2:
+
+        pairs = count_pairs(chunk_id)
+
+        pair = min(pairs, key=lambda p: merges.get(p, float('inf')))
+
+        if pair not in merges:
+            break
+
+        chunk_id = merge(chunk_id, pair, merges[pair])
+
+    return chunk_id
+
+#print(encode_chunk([65, 66, 67], merges))
+def encode(text , merges):
+    ids = []
+
+    for chunk in split_inot_chunk(text):
+        ids.extend(encode_chunk(list(chunk.encode('utf-8')),merges))
+
+        return ids
+
+print(encode(text , merges))
