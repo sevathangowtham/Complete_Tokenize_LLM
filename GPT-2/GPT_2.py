@@ -20,7 +20,14 @@ def vocab_size(num_merge , spacial_token = 1):
 
 PATTERN = r"""'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+"""
 
+#spkit into chunk bpe will be merge onley insite the chunk 
 
+def split_inot_chunk(text):
+    return re.findall(PATTERN , text )
+
+#step 4 
+def count_pairs(ids):
+    return Counter(zip(ids , ids[1]))
 
 def merge(ids , pairs, new_id ):
       out , i = [], 0
@@ -55,3 +62,4 @@ print(merges)
 
  
 
+print(split_inot_chunk(text))
