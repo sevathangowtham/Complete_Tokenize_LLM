@@ -101,5 +101,13 @@ def encode_chunk(chunk_id, merges):
 
     return chunk_id
 
+#print(encode_chunk([65, 66, 67], merges))
+def encode(text , merges):
+    ids = []
 
-print(encode_chunk([65, 66, 67], merges))
+    for chunk in split_inot_chunk(text):
+        ids.extend(encode_chunk(list(chunk.encode('utf-8')),merges))
+
+        return ids
+
+print(encode(text , merges))
