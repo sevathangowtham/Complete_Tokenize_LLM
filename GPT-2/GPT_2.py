@@ -137,6 +137,30 @@ print(BYTE_TO_CHAR)
 def show(token_bytes):
     return "".join(BYTE_TO_CHAR[b] for b in token_bytes)
 
-text = '2345f'
+"""text = '2345f'
 enc = text.encode('utf-8')
-print(show(enc))
+print(show(enc))"""
+
+def real_gpt_ids_bytes():
+    return {byte: position for position, byte in enumerate(BYTE_TO_CHAR)}
+# for example i have somethe spacial charecter like 
+# This step creates a mapping between each byte value (0–255)
+# and its corresponding token ID in the original GPT-2 vocabulary.
+# It uses enumerate() to assign IDs based on the byte-to-Unicode mapping order.
+
+# STEP 7. THE SPECIAL TOKEN <|endoftext|>
+
+def make_special(merges):
+    """Give <|endoftext|> the first free ID (right after the last merge)."""
+    return {end_of_text: num_bytes + len(merges)}
+
+
+def encode_with_special(text, merges, special):
+    pattern = "(" + "|".join(re.escape(s) for s in special) + ")"   # the brackets keep the separator
+    ids = []
+    for part in re.split(pattern, text):
+        if part in special:
+            ids.append(special[part])                        # one token for the whole string
+        else:
+            ids.extend(encode(part, merges))                 # ordinary text: the normal encode
+    return ids
