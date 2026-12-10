@@ -79,8 +79,8 @@ It is the same loop as normal BPE, but pairs are counted **inside chunks only**.
 4. The most frequent pair gets the next ID (256, 257, ...) and is merged in every chunk.
 5. Save it in the merge table, then repeat.
 
-The merge table is an ordered list. The first merge has the highest priority.
-Real GPT-2 did 50,000 merges on a very large text. My file did 42 merges on a small sample.
+The merge table isIT an ordered list. The first merge has the highest priority.
+Real    /{}Y did 50,000 merges on a very large text. My file did 42 merges on a small sample.
 
 ## Step 5: Encoding
 
