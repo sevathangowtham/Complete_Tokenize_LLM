@@ -110,4 +110,29 @@ def encode(text , merges):
 
         return ids
 
-print(encode(text , merges))
+#print(encode(text , merges))
+# encoding the chunk after we chunk them and convert the each letter into byte in there own nbase id.
+
+
+# STEP 6. THE BYTE-TO-CHARACTER TRICK
+def byte_to_unicode():
+    bs= (list(range(ord('!'), ord('-')+1))+
+         list(range(ord("¡"), ord("¬") + 1)) 
+         + list(range(ord("®"), ord("ÿ") + 1)))
+    # byte unicode char is shoe unvisable charcter. GPT-2 solve those problem. something like spacial charecter or space new line etc. 
+
+    cs = bs[ : ]
+    n = 0
+    for b in range(256):
+        if b not in bs:
+            bs.append(b)
+            cs.append(256+n)
+            n +=1
+    return dict(zip(bs, [chr(c) for c in cs]))
+BYTE_TO_CHAR = byte_to_unicode()
+print(BYTE_TO_CHAR)
+
+# convert unvisable charecter to visable charecter so it's gpt-2 resolverd the issues. 
+#penAI's code maps every one of the 256 bytes to a VISIBLE character:
+
+
