@@ -230,3 +230,16 @@ def show_number():
         print("  gpt-2 :", re.findall(PATTERN, t))
         print("  gpt-4 :", re.findall(GPT4_PATTERN,t))
 print(show_number())
+
+# step 5 space and new line and code.
+
+CODE = "def f(x):\n    return x + 1\n\nprint(f(2))\n"
+
+def show_code():
+    print("---- STEP 5: code ----")
+    print("  gpt2:", re.findall(PATTERN, CODE))
+    print("  gpt4:", re.findall(GPT4_PATTERN, CODE))
+    print("  chunks: gpt2", len(re.findall(PATTERN, CODE)),
+          "| gpt4", len(re.findall(GPT4_PATTERN, CODE)))
+print(show_code())
+

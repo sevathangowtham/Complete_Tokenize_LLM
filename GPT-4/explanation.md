@@ -61,8 +61,24 @@ while people read it as 2 thousand and 500. The groups do not line up with place
   gpt-4 : ['price', ' ', '250', '0', ' rs']
   ```
   GPT-2 wil keep the hole number but GPT-4 will split into most 3 from left side of the integer. so nothing is unknown. too. 
-   
- 
 
+## STEP 5. SPACES, NEW LINES AND CODE
+ 
+Code is full of new lines, indentation and brackets. In GPT-4's pattern:
+- a bracket or other symbol can attach to the next word, "(x" is one chunk;
+- new lines attach to the punctuation before them, "):\n" is one chunk;
+- blank lines stay together.
+A plain run of spaces, like "a    b", is cut the same way as in GPT-2. The gains are
+mainly about new lines and punctuation, so look at the code example, not at "a    b".
+
+## STEP 6. VOCABULARY AND SPECIAL TOKENS
+GPT-2:  256 bytes + 50,000 merges + 1 special token          = 50,257
+GPT-4:  256 bytes + about 100,000 merges + several specials  = about 100,277
+(tiktoken reports the exact number: n_vocab)
+A bigger vocabulary means more words and word pieces get their own token, so the same text
+needs fewer tokens. The price: a bigger embedding table in the model, and rare tokens
+get less training.
+GPT-4 has several special tokens, not one: end of text, three for "fill in the middle"
+(used for code), and one that marks the end of a prompt. Print them with tiktoken, in step 8.
 
 
