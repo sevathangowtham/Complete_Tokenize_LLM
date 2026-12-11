@@ -143,7 +143,7 @@ the cat sat on the mat. the dog sat on the log! the cat and the dog are friends.
 the cat said hello to the dog, and the dog said hello to the cat.
 the dog ran to the park, and the cat ran to the park too.
 the sun is hot, the sky is blue, and the cat and the dog like the sun.
-in the park the cat sat on the grass, and the dog sat on the grass too.
+in the park the cat sat on the grass, and the dog sat on the grass too don't.
 """
 
 

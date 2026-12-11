@@ -207,3 +207,20 @@ if __name__ == "__main__":
 
     # GPT-4 
     
+    GPT4_PATTERN = (r"""'(?i:[sdmt]|ll|ve|re)|[^\r\n\p{L}\p{N}]?+\p{L}+|\p{N}{1,3}"""
+                r"""| ?[^\s\p{L}\p{N}]++[\r\n]*|\s*[\r\n]|\s+(?!\S)|\s+""")
+    # here we can see that in GPT-2 we have only contraction for lower case but GPT-4 it will for both lower case and upper case too.
+    # much better theen GPT-2 bucase the vocabe size it much beter answer.
+
+    # comparation of GPT-2 and GPT-4
+
+    def show_pattern_differents():
+        test = ["DON'T" , "(hello", "1234567", "a    b", "line1\n\nline2"]
+        for t in test:
+            print(" ", repr(t))
+            print("  gpt-2 :" , re.findall(PATTERN, t))
+            print("  gpt-4 :", re.findall(GPT4_PATTERN , t))
+print(show_pattern_differents())
+#we can see comparation of gpt-2 and gpt-4 how different.
+
+# STEP 4. NUMBERS: GROUPS OF 1 TO 3 DIGITS

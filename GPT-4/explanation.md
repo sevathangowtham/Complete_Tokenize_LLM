@@ -7,4 +7,43 @@ let's understand the gpt-4 there no much different it as same as gpt-2 like BPE 
 #   - A long number was one big chunk, so digits merged in arbitrary groups.
 #   - Code (indentation, new lines, brackets) wasted many tokens.
 #   - Other languages, like Kannada, cost one token per byte.
-# OpenAI did not publish all of its reasons. What we can do is compare the two tokenizers
+# OpenAI did niot publish all of its reasons. What we can do is compare the two tokenizers
+
+```contractionn``` where not handle in the upper case.  for my recalling purpous. 
+
+## STEP 2. WHAT STAYS THE SAME
+- Start from the 256 bytes, so nothing is ever unknown.
+- Cut the text into chunks with a regex; BPE merges only INSIDE a chunk.
+- Training = count pairs inside chunks, merge the best, give the next ID, repeat.
+- Encoding = apply the merges lowest ID first.
+- Decoding = expand IDs back to bytes, then read them as UTF-8.
+ So the code below is your GPT-2 code. The only change: `pattern` is a parameter.
+
+ ## step 3. The new regex, piece by piece
+
+ 
+ ``` 
+ "DON'T"
+  gpt-2 : ['DON', "'", 'T']
+  gpt-4 : ['DON', "'T"]
+  '(hello'
+  gpt-2 : ['(', 'hello']
+  gpt-4 : ['(hello']
+  '1234567'
+  gpt-2 : ['1234567']
+  gpt-4 : ['123', '456', '7']
+  'a    b'
+  gpt-2 : ['a', '   ', ' b']
+  gpt-4 : ['a', '   ', ' b']
+  'line1\n\nline2'
+  gpt-2 : ['line', '1', '\n', '\n', 'line', '2']
+  gpt-4 : ['line', '1', '\n\n', 'line', '2']
+None
+```
+we can see that how  difference from GPT-2 and GPT-4  since  gpt-2 will not have any of the contraction for example we have upper case of DON'T GPT-2 split into three token but in the GPT-4 will have contraction for every lister and number's too.
+
+
+ 
+
+
+
