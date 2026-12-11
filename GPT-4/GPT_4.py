@@ -243,3 +243,61 @@ def show_code():
           "| gpt4", len(re.findall(GPT4_PATTERN, CODE)))
 print(show_code())
 
+TRAIN_TEXT = """
+def add(a, b):
+    return a + b
+
+def sub(a, b):
+    return a - b
+
+print(add(10, 20))
+print(sub(30, 5))
+
+DON'T stop. Don't stop. We're here, they're here, I'm here, you're here.
+The total is 1234567 and the price is 2500 rupees; the code is 98765.
+(hello) (world) (hello) (world) the cat sat on the mat. the cat sat on the mat.
+"""
+
+TEST_TEXT = "def mul(a, b):\n    return a * b\n\nDON'T stop, (hello) 1234567\n"
+
+# STEP 7. SAME TEXT, SAME TRAINING, ONLY THE PATTERN CHANGES
+def compare_own_tokenizers():
+    print("---- STEP 7: my own tokenizer, same text, same merges, different pattern ----")
+    results = {}
+    for name, pattern in [("gpt2 pattern", PATTERN), ("gpt4 pattern", GPT4_PATTERN)]:
+        merges = train(TRAIN_TEXT, 60, pattern)
+        ids = encode(TEST_TEXT, merges, pattern)
+        assert decode(ids, merges) == TEST_TEXT, "round trip failed for " + name
+        results[name] = len(ids)
+        print(" ", name, "| merges learned:", len(merges), "| tokens on the test text:", len(ids))
+    print("  (test text is", len(TEST_TEXT.encode("utf-8")), "bytes; round trips passed for both)")
+
+# STEP 8. THE REAL GPT-2 AND GPT-4 SIDE BY SIDE (tiktoken)
+
+REAL_TESTS = [
+    "the cat sat",
+    "DON'T",
+    "1234567",
+    "ಕನ್ನಡ ಕನ್ನಡ",
+    "hello 😀",
+    "def f(x):\n    return x + 1\n\nprint(f(2))\n",
+]
+
+
+def compare_real():
+    print("---- STEP 8: real GPT-2 against real GPT-4 (tiktoken) ----")
+    try:
+        import tiktoken
+        gpt2 = tiktoken.get_encoding("gpt2")
+        gpt4 = tiktoken.get_encoding("cl100k_base")
+        print("  vocabulary sizes:", gpt2.n_vocab, "(gpt2) |", gpt4.n_vocab, "(gpt4)")
+        print("  gpt4 special tokens:", getattr(gpt4, "_special_tokens", "not available"))
+        real_pattern = getattr(gpt4, "_pat_str", None)
+        print("  gpt4 pattern matches mine:", real_pattern == GPT4_PATTERN)
+        if real_pattern != GPT4_PATTERN:
+            print("  the real pattern is:", real_pattern)
+        for t in REAL_TESTS:
+            a, b = len(gpt2.encode(t)), len(gpt4.encode(t))
+            print("  ", repr(t)[:44].ljust(46), "gpt2:", str(a).rjust(3), "| gpt4:", str(b).rjust(3))
+    except Exception as error:
+        print("  skipped:", type(error).__name__, error)
