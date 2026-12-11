@@ -1,0 +1,10 @@
+THE STEPS
+    1. What GPT-4's tokenizer is, and why it came
+    2. What stays the same as GPT-2
+    3. The new regex, piece by piece
+    4. Numbers: groups of 1 to 3 digits
+    5. Spaces, newlines and code
+    6. Vocabulary and special tokens
+    7. Same text, same training, only the pattern changes (your own tokenizer)
+    8. The real GPT-2 and GPT-4 side by side (tiktoken)
+    9. What is better, where, and what is NOT fixed
