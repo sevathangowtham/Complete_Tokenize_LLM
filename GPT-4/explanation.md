@@ -42,7 +42,26 @@ None
 ```
 we can see that how  difference from GPT-2 and GPT-4  since  gpt-2 will not have any of the contraction for example we have upper case of DON'T GPT-2 split into three token but in the GPT-4 will have contraction for every lister and number's too.
 
+## 4. Numbers: groups of 1 to 3 digits
+ GPT-2 kept a whole number as ONE chunk, so BPE could merge its digits in arbitrary ways.
+GPT-4 cuts digits into groups of at most 3, from the LEFT. BPE then cannot build tokens
+longer than 3 digits.
+A limit that is still there: the cut starts at the left, so 2500 becomes "250" + "0",
+while people read it as 2 thousand and 500. The groups do not line up with place value.
 
+```
+'1234567'
+  gpt-2 : ['1234567']
+  gpt-4 : ['123', '456', '7']
+  '12345678'
+  gpt-2 : ['12345678']
+  gpt-4 : ['123', '456', '78']
+  'price 2500 rs'
+  gpt-2 : ['price', ' 2500', ' rs']
+  gpt-4 : ['price', ' ', '250', '0', ' rs']
+  ```
+  GPT-2 wil keep the hole number but GPT-4 will split into most 3 from left side of the integer. so nothing is unknown. too. 
+   
  
 
 

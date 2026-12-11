@@ -224,3 +224,9 @@ print(show_pattern_differents())
 #we can see comparation of gpt-2 and gpt-4 how different.
 
 # STEP 4. NUMBERS: GROUPS OF 1 TO 3 DIGITS
+def show_number():
+    for t in ["1234567", "12345678", "price 2500 rs"]:
+        print(" ", repr(t))
+        print("  gpt-2 :", re.findall(PATTERN, t))
+        print("  gpt-4 :", re.findall(GPT4_PATTERN,t))
+print(show_number())
