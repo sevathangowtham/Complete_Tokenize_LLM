@@ -45,6 +45,4 @@ python GPT_4.py
 ```
 (`tiktoken` is used only to compare with the real tokenizers.)
 
-## Next
-- Load the real GPT-2 merges and match its IDs exactly.
-- Train on a larger text, and test Kannada training data.
+the next i will work with mat and new kannad word and so on. 
